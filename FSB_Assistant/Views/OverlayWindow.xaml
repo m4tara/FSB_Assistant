@@ -1,0 +1,22 @@
+﻿<Window x:Class="FSB_Assistant.Views.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStyle="None"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        Focusable="False">
+    <!-- окно-только-для-показа, мышь/фокус не перехватывает -->
+    <Grid IsHitTestVisible="False">
+        <Border CornerRadius="8"
+                Background="#CC0B1017"
+                BorderBrush="#552A3A4C"
+                BorderThickness="1"
+                Padding="8">
+            <Image x:Name="Img" Stretch="Uniform"/>
+        </Border>
+    </Grid>
+</Window>

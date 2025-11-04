@@ -1,0 +1,330 @@
+﻿<UserControl x:Class="FSB_Assistant.Views.TabZheton"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+
+    <!-- ===== РЕСУРСЫ: тёмный стиль для ComboBox и пунктов ===== -->
+    <UserControl.Resources>
+
+        <!-- Стиль пунктов выпадающего списка -->
+        <Style x:Key="DarkComboBoxItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="#0F141C"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}">
+                            <ContentPresenter Margin="6,2" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#18202A"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#1E2A36"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Минималистичный тёмный стиль ComboBox (без перехвата фокуса) -->
+        <Style x:Key="DarkComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource DarkComboBoxItemStyle}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <!-- Оболочка в стиле TextBox -->
+                            <Border x:Name="Outer"
+                                    CornerRadius="8"
+                                    Background="#0F141C"
+                                    BorderBrush="#2A3A4C"
+                                    BorderThickness="1"
+                                    SnapsToDevicePixels="True" />
+
+                            <!-- Текст выбранного пункта -->
+                            <ContentPresenter x:Name="ContentSite"
+                                              Margin="10,0,36,0"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
+
+                            <!-- Узкая кнопка-стрелка справа (не перекрывает поле) -->
+                            <ToggleButton x:Name="DropDownToggle"
+                                          Focusable="False"
+                                          Background="Transparent"
+                                          BorderThickness="0"
+                                          Width="32"
+                                          HorizontalAlignment="Right"
+                                          VerticalAlignment="Stretch"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                <Grid>
+                                    <Path Data="M 0 0 L 4 4 L 8 0 Z"
+                                          Width="10" Height="6"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Fill="#A3B8C6"/>
+                                </Grid>
+                            </ToggleButton>
+
+                            <!-- Выпадающее меню -->
+                            <Popup x:Name="Popup"
+                                   Placement="Bottom"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   StaysOpen="False"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}">
+                                <Border CornerRadius="6"
+                                        Background="#0F141C"
+                                        BorderBrush="#2A3A4C"
+                                        BorderThickness="1">
+                                    <ScrollViewer CanContentScroll="True">
+                                        <StackPanel IsItemsHost="True"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+
+                        <!-- Триггеры -->
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Outer" Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                            <Trigger SourceName="DropDownToggle" Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Outer" Property="BorderBrush" Value="#365068"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Outer" Property="BorderBrush" Value="#3C88B5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <!-- ===== ОСНОВНОЕ СОДЕРЖИМОЕ ===== -->
+    <Grid Margin="40,30,40,20"
+          KeyboardNavigation.TabNavigation="Continue"
+          KeyboardNavigation.ControlTabNavigation="Continue">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Заголовок -->
+            <RowDefinition Height="Auto"/>
+            <!-- Позывной -->
+            <RowDefinition Height="Auto"/>
+            <!-- Статик -->
+            <RowDefinition Height="Auto"/>
+            <!-- Управление -->
+            <RowDefinition Height="Auto"/>
+            <!-- Хоткеи -->
+            <RowDefinition Height="Auto"/>
+            <!-- Предпросмотр -->
+            <RowDefinition Height="Auto"/>
+            <!-- Кнопка -->
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="Жетон — настройки RP"
+                       FontSize="22"
+                       FontFamily="Segoe UI Semibold"
+                       Foreground="White"/>
+            <TextBlock Text="Введите данные для RP отыгровки"
+                       Foreground="#A3B8C6"
+                       FontSize="13"
+                       Margin="0,6,0,0"/>
+        </StackPanel>
+
+        <!-- Позывной -->
+        <StackPanel Grid.Row="1" Margin="0,0,0,14">
+            <TextBlock Text="Позывной"
+                       Foreground="#A3B8C6"
+                       FontSize="12"
+                       FontFamily="Segoe UI Semibold"
+                       Margin="0,0,0,6"/>
+            <Border CornerRadius="8"
+                    Background="#0F141C"
+                    BorderBrush="#2A3A4C"
+                    BorderThickness="1"
+                    HorizontalAlignment="Left">
+                <TextBox x:Name="TbCallsign"
+                         Width="200"
+                         Padding="8,6"
+                         Background="Transparent"
+                         Foreground="White"
+                         BorderThickness="0"
+                         FontSize="14"
+                         FontFamily="Segoe UI"
+                         Focusable="True"
+                         IsTabStop="True"/>
+            </Border>
+        </StackPanel>
+
+        <!-- Статик -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,14">
+            <TextBlock Text="Статик"
+                       Foreground="#A3B8C6"
+                       FontSize="12"
+                       FontFamily="Segoe UI Semibold"
+                       Margin="0,0,0,6"/>
+            <Border CornerRadius="8"
+                    Background="#0F141C"
+                    BorderBrush="#2A3A4C"
+                    BorderThickness="1"
+                    HorizontalAlignment="Left">
+                <TextBox x:Name="TbStatus"
+                         Width="70"
+                         MaxLength="2"
+                         Padding="8,6"
+                         Background="Transparent"
+                         Foreground="White"
+                         BorderThickness="0"
+                         FontSize="14"
+                         FontFamily="Segoe UI"
+                         Focusable="True"
+                         IsTabStop="True"/>
+            </Border>
+        </StackPanel>
+
+        <!-- Управление -->
+        <StackPanel Grid.Row="3" Margin="0,0,0,18">
+            <TextBlock Text="Выбор управления"
+                       Foreground="#A3B8C6"
+                       FontSize="12"
+                       FontFamily="Segoe UI Semibold"
+                       Margin="0,0,0,6"/>
+
+            <!-- Обёртка под общий стиль. ВАЖНО: выравнивание слева -->
+            <Border CornerRadius="8"
+                    Background="#0F141C"
+                    BorderBrush="#2A3A4C"
+                    BorderThickness="1"
+                    Width="100"
+                    HorizontalAlignment="Left">
+                <ComboBox x:Name="CbDepartment"
+                          Style="{StaticResource DarkComboBoxStyle}"
+                          Padding="6,4"
+                          Background="Transparent"
+                          Foreground="White"
+                          HorizontalContentAlignment="Left"
+                          VerticalContentAlignment="Center"
+                          IsTabStop="True">
+                    <ComboBoxItem Content="А"/>
+                    <ComboBoxItem Content="О"/>
+                    <ComboBoxItem Content="М"/>
+                    <ComboBoxItem Content="К"/>
+                </ComboBox>
+            </Border>
+        </StackPanel>
+
+        <!-- Хоткеи -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,0,0,18">
+            <StackPanel Width="240">
+                <TextBlock Text="Жетон на груди"
+                           Foreground="#A3B8C6"
+                           FontSize="12"
+                           FontFamily="Segoe UI Semibold"
+                           Margin="0,0,0,6"/>
+                <Border CornerRadius="8"
+                        Background="#0F141C"
+                        BorderBrush="#2A3A4C"
+                        BorderThickness="1">
+                    <TextBox x:Name="TbHot1"
+                             Text="Ctrl+D1"
+                             Padding="8,6"
+                             Background="Transparent"
+                             Foreground="White"
+                             BorderThickness="0"
+                             FontSize="14"
+                             FontFamily="Segoe UI"/>
+                </Border>
+            </StackPanel>
+
+            <StackPanel Margin="18,0,0,0" Width="240">
+                <TextBlock Text="Показать жетон"
+                           Foreground="#A3B8C6"
+                           FontSize="12"
+                           FontFamily="Segoe UI Semibold"
+                           Margin="0,0,0,6"/>
+                <Border CornerRadius="8"
+                        Background="#0F141C"
+                        BorderBrush="#2A3A4C"
+                        BorderThickness="1">
+                    <TextBox x:Name="TbHot2"
+                             Text="Ctrl+D2"
+                             Padding="8,6"
+                             Background="Transparent"
+                             Foreground="White"
+                             BorderThickness="0"
+                             FontSize="14"
+                             FontFamily="Segoe UI"/>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Предпросмотр -->
+        <StackPanel Grid.Row="5">
+            <TextBlock Text="Предпросмотр"
+                       Foreground="#A3B8C6"
+                       FontSize="12"
+                       FontFamily="Segoe UI Semibold"
+                       Margin="0,0,0,6"/>
+            <Border CornerRadius="10"
+                    Padding="10"
+                    Height="44"
+                    Background="#0E141C"
+                    BorderBrush="#1E2A36"
+                    BorderThickness="1">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18"
+                                      ShadowDepth="0"
+                                      Color="#5500EFFF"
+                                      Opacity="0.35"/>
+                </Border.Effect>
+                <TextBlock x:Name="PreviewText"
+                           VerticalAlignment="Center"
+                           Foreground="White"
+                           TextWrapping="NoWrap"
+                           TextTrimming="CharacterEllipsis"
+                           Text="/do На груди висит жетон «Сотрудник ФСБ | Управление А | Шершень | 60-й»." />
+            </Border>
+        </StackPanel>
+
+        <!-- Кнопка сохранить -->
+        <StackPanel Grid.Row="6"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,20,0,0">
+            <Button Content="Сохранить"
+                    Width="140"
+                    Padding="10,8"
+                    Background="#00EFFF"
+                    Foreground="#041017"
+                    BorderThickness="0"
+                    FontFamily="Segoe UI Semibold"
+                    Click="Save_Click"/>
+            <TextBlock x:Name="SaveHint"
+                       Text="  ✓ Успех"
+                       Foreground="LightGreen"
+                       Visibility="Collapsed"
+                       VerticalAlignment="Center"
+                       Margin="8,0,0,0"/>
+        </StackPanel>
+
+    </Grid>
+</UserControl>
